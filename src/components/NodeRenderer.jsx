@@ -1,15 +1,34 @@
-import React from 'react'
+import React from "react";
 
 export default function NodeRenderer({ data }) {
-  const { label, path, type, value } = data
-  const short = typeof value === 'object' ? '' : String(value)
+  const { label, type, value } = data;
+
+  const isPrimitive = ["string", "number", "boolean", "null"].includes(type);
+
+  // Choose colors by node type
+  let bgColor = "";
+  if (type === "object") bgColor = "bg-indigo-500 dark:bg-indigo-600";
+  else if (type === "array") bgColor = "bg-green-500 dark:bg-green-600";
+  else if (isPrimitive) bgColor = "bg-amber-500 dark:bg-amber-600";
+  else bgColor = "bg-gray-500 dark:bg-gray-600";
 
   return (
-    <div className="p-2 sm:p-3 rounded-md shadow border border-gray-300 dark:border-gray-600 
-                    bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 min-w-[140px]">
-      <div className="font-semibold">{label}</div>
-      <div className="text-xs sm:text-sm opacity-80">{type} {short ? `- ${short}` : ''}</div>
-      <div className="text-xs mt-2 text-gray-500 dark:text-gray-400 truncate">{path}</div>
+    <div
+      className={`p-3 rounded-md shadow border-2 
+                  text-white font-semibold text-sm 
+                  ${bgColor} border-white/20 
+                  min-w-[150px] text-center`}
+    >
+      <div>{label}</div>
+      <div className="text-xs font-normal mt-1 opacity-80">
+        {type === "object" && <span>Object</span>}
+        {type === "array" && <span>Array</span>}
+        {isPrimitive && (
+          <span>
+            {String(value)} <span className="opacity-60">({type})</span>
+          </span>
+        )}
+      </div>
     </div>
-  )
+  );
 }
