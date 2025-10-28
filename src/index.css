@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Basic full-height setup */
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Smooth transition for color changes */
+* {
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
