@@ -4,7 +4,7 @@ import TreeCanvas from "./components/TreeCanvas";
 
 export default function App() {
   const [jsonInput, setJsonInput] = useState(`{
-  "greeting": "Welcome to quicktype!",
+  "greeting": "Welcome!",
   "instructions": [
     "Type or paste JSON here",
     "Or choose a sample above",
@@ -20,16 +20,13 @@ export default function App() {
   const [searchPath, setSearchPath] = useState("");
   const [highlightedNode, setHighlightedNode] = useState(null);
   const [searchResult, setSearchResult] = useState(null);
-
   const flowRef = useRef(null);
 
-  // 🌗 Apply dark/light theme
   useEffect(() => {
     if (darkMode) document.documentElement.classList.add("dark");
     else document.documentElement.classList.remove("dark");
   }, [darkMode]);
 
-  // 🧩 Visualize JSON as tree
   const handleVisualize = () => {
     try {
       const parsed = JSON.parse(jsonInput);
@@ -43,11 +40,33 @@ export default function App() {
     }
   };
 
-  // 🔍 Search by JSONPath
   const handleSearch = () => {
-    if (!searchPath.trim()) return;
-    const normalized = searchPath.replace(/^\$\./, "").replace(/^\$/, "");
-    const match = nodes.find((n) => n.data.path?.endsWith(normalized));
+    if (!searchPath || !searchPath.trim()) return;
+
+    let normalized = searchPath.trim();
+
+    if (!normalized.startsWith("$")) {
+      normalized = "$" + (normalized.startsWith(".") ? "" : ".") + normalized;
+    }
+
+    normalized = normalized.replace(/\s+/g, "").replace(/\.$/, "");
+
+    normalized = normalized.replace(/\.?\[\s*(\d+)\s*\]/g, "[$1]");
+
+    let match = nodes.find((n) => n.data.path === normalized);
+
+    if (!match) {
+      match = nodes.find(
+        (n) => n.data.path && n.data.path.endsWith(normalized)
+      );
+    }
+
+    if (!match) {
+      match = nodes.find(
+        (n) =>
+          n.data.path && n.data.path.includes(normalized.replace(/^\$\./, ""))
+      );
+    }
 
     if (match && flowRef.current) {
       setHighlightedNode(match.id);
@@ -57,11 +76,9 @@ export default function App() {
       setSearchResult("notfound");
     }
 
-    // Auto-hide after 3s
     setTimeout(() => setSearchResult(null), 3000);
   };
 
-  // 🧹 Reset everything
   const handleReset = () => {
     setJsonInput("");
     setNodes([]);
@@ -86,7 +103,7 @@ export default function App() {
 
       {/* Main content */}
       <div className="flex flex-col md:flex-row flex-1 p-4 gap-4">
-        {/* Left Panel: Input + Buttons */}
+        {/* Left Panel */}
         <div className="flex flex-col w-full md:w-1/3">
           <h2 className="text-lg font-semibold mb-2">Input JSON</h2>
 
@@ -96,7 +113,7 @@ export default function App() {
             className="flex-1 p-3 border rounded-md bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 font-mono text-sm resize-none"
           />
 
-          <div className="flex gap-2 mt-3">
+          <div className="flex flex-wrap gap-2 mt-3">
             <button
               onClick={handleVisualize}
               className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-md font-semibold"
@@ -104,19 +121,23 @@ export default function App() {
               Visualize
             </button>
 
-            {/* 🧹 Clear Button */}
             <button
               onClick={handleReset}
               className="flex-1 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 py-2 px-4 rounded-md font-semibold"
             >
               Clear
             </button>
+
+            <button
+              onClick={() => flowRef.current?.downloadAsImage()}
+              className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-md font-semibold"
+            >
+              Download Image
+            </button>
           </div>
         </div>
 
-        {/* Right Panel: Visualization */}
         <div className="flex-1 relative rounded-md border border-gray-300 dark:border-gray-700 overflow-hidden">
-          {/* 🔍 Search bar */}
           <div className="absolute top-3 left-3 z-10 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm p-2 rounded-md shadow flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <input
@@ -134,7 +155,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* ✅ Search result message */}
             {searchResult === "found" && (
               <span className="text-green-600 dark:text-green-400 text-xs font-medium mt-1">
                 ✅ Match found
@@ -147,7 +167,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Tree Visualization */}
           <TreeCanvas
             ref={flowRef}
             nodes={nodes}

@@ -23,7 +23,13 @@ export function jsonToTree(json) {
       ? "null"
       : typeof value;
 
-    const path = parentId ? `${currentPath}.${key}`.replace(".[", "[") : "$";
+    const path =
+      key === "root"
+        ? "$"
+        : Array.isArray(value) || /^\[\d+\]$/.test(key)
+        ? `${currentPath}${key}`
+        : `${currentPath}.${key}`;
+
     const node = createNode(key, type, value, parentId, path);
     nodes.push(node);
 

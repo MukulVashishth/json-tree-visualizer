@@ -13,6 +13,7 @@
     "@tailwindcss/vite": "^4.1.16",
     "@xyflow/react": "^12.9.0",
     "dagre": "^0.8.5",
+    "html-to-image": "^1.11.13",
     "jsonpath-plus": "^10.3.0",
     "lucide-react": "^0.548.0",
     "react": "^19.1.1",

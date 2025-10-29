@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useState,
   useEffect,
+  useRef,
 } from "react";
 import {
   ReactFlow,
@@ -11,19 +12,21 @@ import {
   Controls,
   useNodesState,
   useEdgesState,
+  ConnectionLineType,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import NodeRenderer from "./NodeRenderer";
+import * as htmlToImage from "html-to-image";
 
 const TreeCanvas = forwardRef(
   ({ nodes: externalNodes, edges: externalEdges, highlightedNode }, ref) => {
     const [nodes, setNodes, onNodesChange] = useNodesState(externalNodes);
     const [edges, setEdges, onEdgesChange] = useEdgesState(externalEdges);
     const [flowInstance, setFlowInstance] = useState(null);
+    const flowWrapperRef = useRef(null);
 
     const onInit = useCallback((instance) => setFlowInstance(instance), []);
 
-    // Expose functions to parent
     useImperativeHandle(ref, () => ({
       focusNode: (id) => {
         const node = nodes.find((n) => n.id === id);
@@ -34,9 +37,28 @@ const TreeCanvas = forwardRef(
           });
         }
       },
+
+      downloadAsImage: () => {
+        if (!flowWrapperRef.current) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        const bgColor = isDark ? "#0f172a" : "#ffffff";
+
+        htmlToImage
+          .toPng(flowWrapperRef.current, {
+            backgroundColor: bgColor,
+            pixelRatio: 2, // high resolution
+            quality: 1.0,
+          })
+          .then((dataUrl) => {
+            const link = document.createElement("a");
+            link.download = "json-tree.png";
+            link.href = dataUrl;
+            link.click();
+          })
+          .catch((err) => console.error("Error exporting image:", err));
+      },
     }));
 
-    // Highlight node by border/glow
     useEffect(() => {
       setNodes((prev) =>
         prev.map((n) => ({
@@ -62,7 +84,7 @@ const TreeCanvas = forwardRef(
     }, [externalNodes, externalEdges]);
 
     return (
-      <div className="w-full h-full">
+      <div ref={flowWrapperRef} className="w-full h-full">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -70,6 +92,7 @@ const TreeCanvas = forwardRef(
           onInit={onInit}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          connectionLineType={ConnectionLineType.SmoothStep}
           fitView
           panOnDrag={true}
           zoomOnPinch={true}
