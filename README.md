@@ -1,16 +1,25 @@
-# React + Vite
+# JSON Tree Visualizer
+Tool to visualize json structure with multiple advanced features.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-Currently, two official plugins are available:
+## How to run this project locally :
+1. git clone https://github.com/<your-username>/json-tree-visualizer.git
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+2. npm install
 
-## React Compiler
+3. npm run dev
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## Expanding the ESLint configuration
+## Usage Guide
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. Paste or type valid JSON into the left panel.
+
+2. Click “Visualize” to render the JSON tree.
+
+3. Use the search bar (top-left on the canvas) to find any node via JSONPath:
+Example:
+$.instructions[2]
+
+4. Click “Download Image” to export the tree as a PNG.
+
+5. Click “Clear” to reset everything.
